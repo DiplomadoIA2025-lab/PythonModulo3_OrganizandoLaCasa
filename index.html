@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Módulo 3: Organizando la Casa</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&family=Fira+Code:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            scroll-behavior: smooth;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #111827; /* bg-gray-900 */
+        }
+        .font-code {
+            font-family: 'Fira Code', monospace;
+        }
+        .slide-content-wrapper {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .slide-content {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes shake {
+            10%, 90% { transform: translate3d(-1px, 0, 0); }
+            20%, 80% { transform: translate3d(2px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
+            40%, 60% { transform: translate3d(4px, 0, 0); }
+        }
+        .progress-segment {
+            transition: background-color 0.5s ease;
+        }
+        .btn {
+            transition: all 0.2s ease;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+        }
+        .btn-primary {
+            background-color: #0d9488; /* teal-600 */
+        }
+        .btn-primary:hover {
+            background-color: #0f766e; /* teal-700 */
+        }
+        .btn-secondary {
+            background-color: #4b5563; /* gray-600 */
+        }
+        .btn-secondary:hover {
+            background-color: #374151; /* gray-700 */
+        }
+        .quiz-option {
+            border: 2px solid #374151; /* gray-700 */
+            transition: all 0.2s ease;
+        }
+        .quiz-option:hover {
+            border-color: #0d9488; /* teal-600 */
+            background-color: #1f2937; /* gray-800 */
+        }
+        .code-block {
+            background-color: #1f2937; /* gray-800 */
+            border-left: 4px solid #0d9488; /* teal-600 */
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .highlight {
+            color: #ec4899; /* pink-500 */
+        }
+        .comment {
+            color: #6b7280; /* gray-500 */
+        }
+        #help-btn {
+            position: absolute;
+            top: 0;
+            right: 1rem;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: #374151; /* gray-700 */
+            color: white;
+            font-size: 24px;
+            font-weight: bold;
+            border: none;
+            cursor: pointer;
+            z-index: 10;
+        }
+         #help-modal .modal-content-body ul {
+            list-style-type: disc;
+            margin-left: 20px;
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-gray-200 flex flex-col items-center justify-center min-h-screen p-4 overflow-hidden">
+
+    <!-- Contenedor principal de la aplicación -->
+    <div class="w-full max-w-4xl h-[90vh] max-h-[700px] bg-gray-800 rounded-2xl shadow-2xl flex flex-col p-6 border border-gray-700">
+        
+        <!-- Cabecera -->
+        <header class="flex justify-between items-center pb-4 border-b border-gray-700">
+            <h1 class="text-xl md:text-2xl font-bold text-teal-400">
+                <span class="font-code">&lt;Módulo 3&gt;</span> Organizando la Casa
+            </h1>
+            <div id="progress-bar" class="w-1/3 flex h-2 rounded-full bg-gray-700 space-x-1">
+                <div class="progress-segment w-1/5 rounded-l-full bg-gray-700" data-section="intro"></div>
+                <div class="progress-segment w-1/5 bg-gray-700" data-section="listas"></div>
+                <div class="progress-segment w-1/5 bg-gray-700" data-section="diccionarios"></div>
+                <div class="progress-segment w-1/5 bg-gray-700" data-section="funciones"></div>
+                <div class="progress-segment w-1/5 rounded-r-full bg-gray-700" data-section="evaluacion"></div>
+            </div>
+        </header>
+
+        <!-- Área de Contenido de la Diapositiva -->
+        <main id="slide-container" class="flex-grow my-6 overflow-y-auto pr-2 slide-content-wrapper">
+            <!-- El contenido de las diapositivas se inyectará aquí -->
+        </main>
+
+        <!-- Navegación -->
+        <footer class="flex justify-between items-center pt-4 border-t border-gray-700">
+            <button id="prev-btn" class="btn btn-secondary text-white font-bold py-2 px-6 rounded-lg">
+                &lt;&lt; Anterior
+            </button>
+            <div id="slide-counter" class="text-sm text-gray-400"></div>
+            <button id="next-btn" class="btn btn-primary text-white font-bold py-2 px-6 rounded-lg">
+                Siguiente &gt;&gt;
+            </button>
+        </footer>
+    </div>
+
+    <!-- Modal para feedback de los quizzes -->
+    <div id="feedback-modal" class="hidden fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50 p-4">
+        <div id="modal-content" class="bg-gray-800 rounded-lg p-8 max-w-sm text-center border border-gray-700">
+            <!-- El contenido del modal se inyectará aquí -->
+        </div>
+    </div>
+    
+    <!-- Modal para el botón de Ayuda -->
+    <div id="help-modal" class="hidden fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50 p-4">
+        <div class="bg-gray-800 rounded-lg p-6 max-w-lg text-left border border-gray-700 max-h-[80vh] flex flex-col">
+             <h3 class="text-2xl font-bold text-teal-400 mb-4">¿Necesitas una mano? 💡</h3>
+             <div id="help-modal-content" class="flex-grow overflow-y-auto pr-2 text-gray-300 space-y-3">
+                <!-- El contenido de la ayuda se inyectará aquí -->
+             </div>
+             <button class="btn btn-primary mt-6 py-2 px-6 rounded-lg self-center" onclick="closeHelpModal()">¡Entendido!</button>
+        </div>
+    </div>
+
+
+    <script>
+        const slideContainer = document.getElementById('slide-container');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const slideCounter = document.getElementById('slide-counter');
+        const progressBar = document.getElementById('progress-bar');
+        
+        const feedbackModal = document.getElementById('feedback-modal');
+        const modalContent = document.getElementById('modal-content');
+
+        const helpModal = document.getElementById('help-modal');
+        const helpModalContent = document.getElementById('help-modal-content');
+        
+        let currentSlideIndex = 0;
+        let studentName = '';
+        
+        const studentProgress = {
+            lastSlide: 0,
+            completedSections: new Set(),
+            quizAttempts: {}
+        };
+
+        const slidesData = [
+            // Sección 0: Introducción
+            {
+                section: 'intro',
+                title: '¡Bienvenido/a al Módulo 3!',
+                content: `
+                    <div class="text-center slide-content">
+                        <div class="text-6xl mb-4">🗃️</div>
+                        <h2 class="text-4xl font-bold text-white mb-2">Módulo 3: Organizando la Casa</h2>
+                        <p class="text-xl text-gray-300 mb-8">Antes de empezar, por favor, dinos tu nombre para el certificado final.</p>
+                        <input type="text" id="student-name-input" class="bg-gray-700 text-white text-center text-xl p-2 rounded-lg border border-gray-600 focus:ring-2 focus:ring-teal-500 focus:outline-none" placeholder="Escribe tu nombre aquí...">
+                        <button onclick="startModule()" class="btn btn-primary text-white font-bold py-3 px-8 rounded-lg mt-6 block mx-auto">
+                            ¡Empezar a Organizar!
+                        </button>
+                    </div>`,
+                help: `¡Hola! ¿Qué más? ¡Bienvenido a la puerta de entrada de este nuevo reto! <br><br>Antes de sumergirnos en el código, nos gustaría pedirte tu nombre. ¿Para qué? ¡Para algo chévere! Al final de este módulo, cuando hayas superado todos los desafíos, te vamos a generar un <strong>certificado personalizado</strong> para que tengas un recuerdo de este logro tan importante. <br><br>Así que, simplemente escribe tu nombre o el apodo con el que quieres que aparezca en el certificado y presiona el botón para empezar. ¡Tu viaje para "organizar la casa" está a punto de comenzar!`
+            },
+            {
+                section: 'intro',
+                title: 'La Analogía Clave',
+                content: `<div class="text-center slide-content"><div class="text-6xl mb-4">🍴➡️🛁❓</div><h2 class="text-3xl font-bold text-white mb-4">No guardarías los cubiertos en el baño, ¿verdad?</h2><p class="text-lg text-gray-300 max-w-2xl mx-auto">Cada cosa tiene su lugar. En programación, es igual. Vamos a aprender a usar las "cajoneras" y "estanterías" correctas para tus datos.</p></div>`,
+                help: `Sigamos con la idea de organizar la casa. Esta diapositiva te pone un ejemplo de la vida real que todos entendemos. En tu casa, sabes que los zapatos van en el clóset, la comida en la nevera y los cubiertos en la cocina. Es lógico, ¿cierto? <br><br>En programación es exactamente la misma idea. No puedes guardar la edad de una persona en el mismo sitio donde guardas una lista de nombres, o al menos no de cualquier manera. <br><br>Lo que aprenderás aquí es a usar las herramientas correctas para cada tipo de información (que en programación llamamos "datos"). Así, cuando necesites buscar algo, sabrás exactamente dónde está, y tu programa funcionará mucho mejor. ¡Vamos a ponerle orden a este cambuche digital!`
+            },
+            {
+                section: 'intro',
+                title: 'Objetivos del Módulo',
+                content: `<div class="slide-content"> <h2 class="text-3xl font-bold text-center mb-6 text-white">Tus Nuevas Habilidades 🎯</h2> <div class="grid grid-cols-1 md:grid-cols-2 gap-4"> <div class="bg-gray-700 p-4 rounded-lg flex items-center"><span class="text-4xl mr-4">[ ]</span><div><h3 class="font-bold text-teal-400">Listas</h3><p>Manejar colecciones ordenadas de datos.</p></div></div> <div class="bg-gray-700 p-4 rounded-lg flex items-center"><span class="text-4xl mr-4">{ }</span><div><h3 class="font-bold text-teal-400">Diccionarios</h3><p>Guardar información con pares de clave-valor.</p></div></div> <div class="bg-gray-700 p-4 rounded-lg flex items-center"><span class="text-4xl mr-4">⚙️</span><div><h3 class="font-bold text-teal-400">Funciones</h3><p>Encapsular y reutilizar bloques de código.</p></div></div> <div class="bg-gray-700 p-4 rounded-lg flex items-center"><span class="text-4xl mr-4">🧩</span><div><h3 class="font-bold text-teal-400">Combinación</h3><p>Resolver problemas más complejos uniendo todo.</p></div></div> </div> </div>`,
+                help: `Bueno, y al final de este módulo, ¿qué vas a saber hacer? ¡Pura magia! Pero en términos más claros, esto es lo que vas a dominar: <ul><li><strong>Listas:</strong> Imagina una lista para hacer mercado en el D1: pan, huevos, leche... uno debajo del otro. Aprenderás a crear y manejar esas listas en el computador. ¡Súper útil!</li><li><strong>Diccionarios:</strong> Piensa en tu agenda de contactos del celular. No buscas a la gente por un número, sino por su nombre. "Mamá", "Juan", "El de la tienda". El diccionario funciona así, guardas información con una "etiqueta" (la clave) para encontrarla fácil.</li><li><strong>Funciones:</strong> ¿Tienes una licuadora? No compras una para cada jugo. Usas la misma para el jugo de lulo, el de mora... Una función es como esa licuadora: una herramienta que creas una vez y la usas las veces que quieras para hacer una tarea específica. ¡Te ahorra un montón de trabajo!</li><li><strong>Combinación:</strong> Al final, vas a ser capaz de mezclar todo esto para crear programas más bacanos y resolver problemas más tesos.</li></ul>`
+            },
+            // The rest of the slidesData array with detailed help content for each slide...
+            {
+                section: 'listas',
+                title: 'Parte 1: Listas',
+                content: `<div class="text-center slide-content"><div class="text-6xl mb-4">📋</div><h2 class="text-4xl font-bold text-white mb-2">Agrupando Datos en Orden</h2><p class="text-xl text-gray-300">Aprenderás a manejar grupos de datos en un orden específico.</p></div>`,
+                help: `¡Arrancamos! La primera "cajonera" que vamos a aprender a usar se llama <strong>Lista</strong>. <br><br>¿Por qué "en orden"? Porque en una lista, importa mucho qué va primero, qué va de segundo, y así. Piensa en las estaciones de Transmilenio de la ruta que coges para ir a la casa o al trabajo. El orden importa, ¿verdad? No es lo mismo bajarse en la Calle 72 que en el Portal 80. <br><br>Las listas son una de las herramientas más usadas en programación, así que ¡párale bolas a esto que se viene!`
+            },
+            {
+                section: 'listas',
+                title: '¿Qué es una Lista?',
+                content: `<div class="slide-content"> <h2 class="text-3xl font-bold text-white mb-4">Concepto Clave: Una colección ordenada.</h2> <p class="text-lg text-gray-300 mb-4">Imagina la lista del mercado, las paradas de una ruta del SITP o el top 5 de tus canciones favoritas. Todas son listas.</p> <div class="code-block p-4 rounded-lg font-code"> <span class="comment"># Se crean con corchetes [] y los elementos se separan por comas.</span><br> <span class="text-cyan-400">canciones_top</span> = [<span class="text-yellow-400">"Bohemian Rhapsody"</span>, <span class="text-yellow-400">"Hotel California"</span>, <span class="text-yellow-400">"Stairway to Heaven"</span>] </div> </div>`,
+                help: `Aquí está la clave del asunto. Para que el computador entienda que quieres crear una lista, tienes que seguir unas reglas sencillas: <br><br>1.  <strong>Usa corchetes [ ]:</strong> Todo lo que vaya dentro de estos corchetes, el computador lo va a entender como una lista. <br>2.  <strong>Separa con comas:</strong> Cada elemento que metas en la lista (un nombre, un número, lo que sea) debe ir separado del siguiente por una coma. <br><br>En el ejemplo, creamos una lista llamada <code>canciones_top</code>. Dentro de los corchetes, pusimos los nombres de 3 canciones. Como son texto, cada nombre va entre comillas <code>""</code> y, fíjate bien, hay una coma entre la primera y la segunda, y entre la segunda y la tercera.`
+            },
+            {
+                section: 'listas',
+                title: 'El Secreto de los Índices',
+                content: `<div class="text-center slide-content"><div class="text-6xl mb-4">🔢</div><h2 class="text-3xl font-bold text-white mb-4">¡Atención! En programación, empezamos a contar desde <span class="text-pink-500 text-4xl">0</span>.</h2><p class="text-lg text-gray-300">Para acceder a un elemento, usamos su posición o <span class="font-bold">índice</span>. ¡Esto es fundamental!</p></div>`,
+                help: `<strong>¡OJO! ¡Póngale todo el cuidado del mundo a esto porque es la regla de oro número uno!</strong><br><br>En nuestra vida diaria, si hacemos una fila, decimos "yo soy el primero", "él es el segundo", etc. Empezamos en 1.<br><br>Pero los computadores son diferentes. Para ellos, <strong>el primer elemento siempre está en la posición CERO</strong>. El segundo está en la posición 1, el tercero en la 2, y así sucesivamente.<br><br>A esa "posición" la llamamos <strong>índice</strong>. Al principio, esto se siente rarísimo y es normal que te equivoques, pero es la regla más importante de las listas. ¡Grábatelo en la cabeza: en programación, casi siempre se empieza a contar desde el 0!`
+            },
+            {
+                section: 'listas',
+                title: 'Visualizador de Índices',
+                content: `<div class="slide-content"> <h2 class="text-2xl font-bold text-white mb-4 text-center">Aquí un ejemplo para que quede claro:</h2> <div class="code-block p-4 rounded-lg font-code text-center mb-4 text-lg"> planes = ["Ir a Monserrate", "Comer Ajiaco", "Caminar por la Candelaria"] </div> <div class="flex justify-around text-center"> <div><div class="bg-gray-700 p-4 rounded-lg">"Ir a Monserrate"</div><p class="mt-2 text-teal-400 font-bold text-xl">Índice: 0</p></div> <div><div class="bg-gray-700 p-4 rounded-lg">"Comer Ajiaco"</div><p class="mt-2 text-teal-400 font-bold text-xl">Índice: 1</p></div> <div><div class="bg-gray-700 p-4 rounded-lg">"Caminar por la Candelaria"</div><p class="mt-2 text-teal-400 font-bold text-xl">Índice: 2</p></div> </div> </div>`,
+                help: `Mira este ejemplo con planes bien rolos. Tenemos una lista con tres planes para el fin de semana en Bogotá.<br><br><ul><li>"Ir a Monserrate" es el <strong>primer</strong> plan, por eso su índice es <strong>0</strong>.</li><li>"Comer Ajiaco" es el <strong>segundo</strong>, entonces su índice es <strong>1</strong>.</li><li>"Caminar por la Candelaria" es el <strong>tercero</strong>, así que su índice es el <strong>2</strong>.</li></ul><br>¿Ves el patrón? El índice siempre es un número menos que el puesto que ocuparía en la vida real. Si la lista tuviera 10 cosas, el último elemento tendría el índice 9. ¡Pura lógica!`
+            },
+            {
+                section: 'listas',
+                title: 'Práctica Guiada: Planes en Bogotá',
+                content: `<div class="text-center slide-content"><div class="text-6xl mb-4">🚴‍♂️</div><h2 class="text-3xl font-bold text-white mb-2">¡Manos a la obra!</h2><p class="text-lg text-gray-300">Vamos a crear, modificar y leer una lista con planes para el fin de semana.</p></div>`,
+                help: `Listo, ¡ya basta de tanta cháchara! Es hora de "echar código", como decimos los programadores. <br><br>En las siguientes diapositivas, te voy a guiar paso a paso para que veas cómo funciona todo esto en la práctica. Vamos a crear nuestra propia lista de planes y a jugar con ella. No te preocupes, yo te voy llevando de la mano. ¡Vamos a darle!`
+            },
+            {
+                section: 'listas',
+                title: 'Paso 1: Crear la lista',
+                content: `<div class="slide-content"> <h2 class="text-2xl font-bold text-white mb-4">Creamos nuestra lista de planes:</h2> <div class="code-block p-4 rounded-lg font-code text-lg"> <span class="text-cyan-400">planes_finde</span> = [<span class="text-yellow-400">"Subir a Patios en bici"</span>, <span class="text-yellow-400">"Visitar el Chorro de Quevedo"</span>, <span class="text-yellow-400">"Ir a cine"</span>, <span class="text-yellow-400">"Tomar canelazo"</span>] </div> </div>`,
+                help: `Empecemos por lo básico: crear la lista. <br><br>1.  Le damos un nombre a nuestra lista. En este caso, la llamamos <code>planes_finde</code>. Es bueno ponerle nombres que nos digan qué guarda adentro. <br>2.  Usamos el signo de igual <code>=</code> para asignarle lo que viene después. <br>3.  Abrimos los corchetes <code>[</code> y empezamos a meter nuestros planes. <br>4.  Como los planes son texto, cada uno va entre comillas <code>""</code>. <br>5.  Y lo más importante, ¡no olvides la coma <code>,</code> entre cada plan! <br>6.  Cerramos el corchete <code>]</code> y listo. ¡Acabas de crear tu primera lista!`
+            },
+            {
+                section: 'listas',
+                title: 'Paso 2: Acceder a un plan',
+                content: `<div class="slide-content"> <h2 class="text-2xl font-bold text-white mb-4">Para ver el segundo plan (índice 1):</h2> <div class="code-block p-4 rounded-lg font-code text-lg"> print(planes_finde[<span class="text-pink-500 font-bold">1</span>]) </div> <h3 class="text-xl font-bold text-white mt-4">Salida:</h3> <div class="bg-gray-900 p-4 rounded-lg font-code text-lg text-yellow-300 mt-2"> Visitar el Chorro de Quevedo </div> </div>`,
+                help: `Súper, ya tenemos la lista guardada. Ahora, ¿cómo hacemos para ver solo un plan específico? <br><br>Usamos el nombre de la lista (<code>planes_finde</code>) y, justo al lado, entre corchetes, ponemos el <strong>índice</strong> del elemento que queremos ver. <br><br>En el ejemplo, queremos ver el segundo plan ("Visitar el Chorro de Quevedo"). Recordando la regla de oro, el segundo plan está en el índice <strong>1</strong>. <br><br>La palabra <code>print()</code> es la orden que le damos al computador para que nos muestre algo en la pantalla. Así que <code>print(planes_finde[1])</code> significa: "Oiga, computador, muéstreme lo que hay en la posición 1 de la lista llamada planes_finde".`
+            },
+            {
+                section: 'listas',
+                quiz: { id: 'listas_2', question: 'Dada la lista <span class="font-code text-cyan-400">frutas = ["Manzana", "Banano", "Lulo"]</span>, ¿qué código usarías para que en la pantalla aparezca "Lulo"?', options: ['print(frutas[3])', 'print(frutas[2])', 'print(frutas["Lulo"])'], answer: 'print(frutas[2])', reviewSlide: 10 },
+                help: `¡Otro control rápido para afianzar! Aquí te estamos pidiendo que escribas la orden completa para mostrar "Lulo".<br><br>Primero, piensa: ¿en qué posición está "Lulo"? Recuerda, contamos desde cero: "Manzana" es 0, "Banano" es 1... entonces "Lulo" es... ¿qué número?<br><br>Segundo, recuerda cómo le pedimos al computador que nos muestre algo en pantalla. ¿Qué palabra usábamos?<br><br>Analiza las tres opciones. Una de ellas tiene el índice incorrecto. Otra intenta buscar por el nombre de la fruta, y ya sabes que en las listas no buscamos así. Solo una tiene la combinación perfecta: la orden correcta y el índice correcto.`
+            },
+            {
+                section: 'listas',
+                title: 'Paso 3: Añadir un nuevo plan',
+                content: `<div class="slide-content"> <h2 class="text-2xl font-bold text-white mb-4">Usamos el método <span class="text-cyan-400 font-code">.append()</span> para añadir al final:</h2> <div class="code-block p-4 rounded-lg font-code text-lg"> planes_finde.<span class="text-cyan-400">append</span>(<span class="text-yellow-400">"Ir al Mercado de las Pulgas"</span>) </div> <h3 class="text-xl font-bold text-white mt-4">Ahora la lista es:</h3> <div class="bg-gray-900 p-4 rounded-lg font-code text-sm text-yellow-300 mt-2"> ['Subir a Patios en bici', 'Visitar el Chorro de Quevedo', 'Ir a cine', 'Tomar canelazo', 'Ir al Mercado de las Pulgas'] </div> </div>`,
+                help: `¿Qué pasa si se nos ocurre un nuevo plan y queremos añadirlo? ¡Fácil! <br><br>Las listas tienen "poderes" especiales, que en programación llamamos <strong>métodos</strong>. Uno de esos poderes es <code>.append()</code>. <br><br>La palabra "append" en inglés significa "adjuntar" o "añadir al final". Entonces, cuando escribes el nombre de tu lista, un punto, y luego <code>append()</code>, le estás diciendo: "Añada esto al final de la lista". <br><br>Dentro de los paréntesis <code>()</code> pones el nuevo plan que quieres agregar. Como ves en el resultado, "Ir al Mercado de las Pulgas" ahora está de último en la lista.`
+            },
+            {
+                section: 'listas',
+                title: 'Paso 4: Cambiar un plan',
+                content: `<div class="slide-content"> <h2 class="text-2xl font-bold text-white mb-4">Modificamos un elemento usando su índice:</h2> <div class="code-block p-4 rounded-lg font-code text-lg"> <span class="comment"># Ya no quiero ir a cine (índice 2), prefiero ir al Jardín Botánico.</span><br> planes_finde[<span class="text-pink-500 font-bold">2</span>] = <span class="text-yellow-400">"Recorrer el Jardín Botánico"</span> </div> <h3 class="text-xl font-bold text-white mt-4">La lista actualizada:</h3> <div class="bg-gray-900 p-4 rounded-lg font-code text-sm text-yellow-300 mt-2"> ['Subir a Patios en bici', 'Visitar el Chorro de Quevedo', 'Recorrer el Jardín Botánico', 'Tomar canelazo', 'Ir al Mercado de las Pulgas'] </div> </div>`,
+                help: `A veces uno cambia de opinión, ¿cierto? Digamos que ya no queremos ir a cine, sino que preferimos un plan más tranquilo como ir al Jardín Botánico. <br><br>Para cambiar un elemento, hacemos lo siguiente: <br>1.  Buscamos el índice del plan que queremos cambiar. "Ir a cine" es el tercer elemento, así que su índice es el <strong>2</strong>. <br>2.  Escribimos el nombre de la lista seguido del índice entre corchetes: <code>planes_finde[2]</code>. <br>3.  Luego usamos el signo igual <code>=</code> y le ponemos el nuevo valor. <br><br>Es como decirle: "En la posición 2 de la lista <code>planes_finde</code>, ya no va lo que había, ahora ponga esto: 'Recorrer el Jardín Botánico'". ¡Y listo, el plan queda actualizado!`
+            },
+             {
+                section: 'listas',
+                quiz: { id: 'listas_3', question: 'Si empiezas con <span class="font-code text-cyan-400">numeros = [10, 20, 30]</span> y ejecutas <span class="font-code text-cyan-400">numeros[0] = 5</span> y luego <span class="font-code text-cyan-400">numeros.append(40)</span>, ¿cómo quedaría la lista al final?', options: ['[5, 20, 30, 40]', '[10, 20, 30, 40, 5]', '[5, 20, 30]'], answer: '[5, 20, 30, 40]', reviewSlide: 12 },
+                help: `¡Este es un mini-reto de dos pasos! Tienes que seguirle la pista a la lista a medida que cambia.<br><br>1.  <strong>Primer cambio:</strong> <code>numeros[0] = 5</code>. ¿Qué significa esto? Estamos cambiando el valor que está en el índice 0. ¿Qué valor es ese en la lista original y por cuál lo estamos cambiando?<br>2.  <strong>Segundo cambio:</strong> <code>numeros.append(40)</code>. ¿Qué hacía el método <code>.append()</code>? ¿Agregaba el número en alguna parte específica de la lista?<br><br>Haz los cambios en tu mente, uno después del otro, y mira cuál de las tres opciones muestra el resultado final correcto. ¡Paso a paso se llega lejos!`
+            },
+            {
+                section: 'listas',
+                title: 'Paso 5: Recorrer la lista',
+                content: `<div class="slide-content"> <h2 class="text-2xl font-bold text-white mb-4">Para mostrar todos los planes ordenadamente, usamos un bucle <span class="text-pink-500 font-code">for</span>:</h2> <div class="code-block p-4 rounded-lg font-code text-lg"> print('<span class="text-yellow-400">--- Mi Agenda Completa ---</span>')<br> <span class="text-pink-500">for</span> plan <span class="text-pink-500">in</span> planes_finde:<br> &nbsp;&nbsp;&nbsp;&nbsp;print(<span class="text-yellow-400">"- "</span> + plan) </div> <h3 class="text-xl font-bold text-white mt-4">Salida:</h3> <div class="bg-gray-900 p-4 rounded-lg font-code text-lg text-yellow-300 mt-2"> --- Mi Agenda Completa ---<br> - Subir a Patios en bici<br> - Visitar el Chorro de Quevedo<br> - Recorrer el Jardín Botánico<br> - Tomar canelazo<br> - Ir al Mercado de las Pulgas </div> </div>`,
+                help: `¡Esto es súper poderoso! Imagina que tienes una lista con 100 planes. Sería muy aburridor pedirle al computador que te muestre el plan 0, luego el 1, luego el 2, y así hasta el 99. <br><br>Para eso existen los <strong>bucles</strong>. La instrucción <code>for plan in planes_finde:</code> es magia. Se traduce literalmente como: "<strong>Para cada</strong> plan <strong>en</strong> la lista planes_finde:". <br><br>Lo que esté debajo con un espacio (indentado), se va a repetir para cada uno de los elementos de la lista. En este caso, la orden es imprimir un guion y luego el plan. El computador solito coge el primer plan y lo imprime, luego el segundo y lo imprime, y así hasta que se acaba la lista. ¡Un Ahorro de tiempo increíble!`
+            },
+            {
+                section: 'listas',
+                quiz: { id: 'listas_1', question: 'Si tienes la lista <span class="font-code text-cyan-400">colores = ["rojo", "verde", "azul"]</span>, ¿qué índice usarías para obtener el color "rojo"?', options: ['1', '0', '"rojo"'], answer: '0', reviewSlide: 6 },
+                help: `¡Hora de probar lo que aprendiste! No te asustes, es solo para ver si el tema de los índices quedó claro. <br><br>Lee bien la pregunta. Te están pidiendo el <strong>índice</strong> (la posición) del color "rojo". <br><br>Recuerda la regla de oro que te he repetido varias veces: ¿en qué número empezamos a contar en programación? <br><br>Analiza las opciones: una es un número, la otra también, y la última es el texto "rojo". Como te piden el índice, ya sabes que la respuesta debe ser un número. Ahora solo queda decidir cuál es el correcto. ¡Confío en ti!`
+            },
+            {
+                section: 'listas',
+                title: '¡Tu Turno! Práctica Autónoma',
+                content: `<div class="text-center slide-content"><div class="text-6xl mb-4">🍫</div><h2 class="text-3xl font-bold text-white mb-4">Chocolate Santafereño</h2><p class="text-lg text-gray-300 mb-6">Crea un programa que:</p><ol class="text-left max-w-md mx-auto list-decimal list-inside space-y-2"><li>Tenga una lista con los ingredientes: <span class="font-code text-yellow-400">["chocolate", "leche", "queso", "pan"]</span>.</li><li>Imprima el primer y el tercer ingrediente.</li><li>Añada "canela" a la lista.</li><li>Imprima la lista completa de ingredientes.</li></ol><p class="mt-6 text-sm text-gray-400">Piensa en la solución. La siguiente diapositiva la revelará.</p></div>`,
+                help: `¡Ahora te toca a ti! Esta es tu oportunidad para practicar sin que nadie te esté diciendo qué escribir. La programación es como montar en bici, se aprende haciendo. <br><br>Lee con calma cada uno de los 4 pasos que te piden. Intenta recordar lo que vimos en las diapositivas anteriores: <br><ul><li>¿Cómo se creaba una lista? (con corchetes).</li><li>¿Cómo se accedía a un elemento? (con su índice, ¡ojo al contar desde cero!).</li><li>¿Qué "poder" especial se usaba para añadir algo al final? (el método <code>.append()</code>).</li><li>¿Cómo se mostraba algo en pantalla? (con <code>print()</code>).</li></ul><br>No te preocupes si no te sale perfecto. Lo importante es que lo intentes. ¡Hágale sin miedo!`
+            },
+            {
+                section: 'listas',
+                title: 'Solución: ¡Tu Turno!',
+                content: `<div class="slide-content"> <h2 class="text-2xl font-bold text-white mb-4 text-center">Solución Propuesta</h2> <div class="code-block p-4 rounded-lg font-code text-lg"> <span class="comment"># 1. Crear la lista</span><br> ingredientes = [<span class="text-yellow-400">"chocolate"</span>, <span class="text-yellow-400">"leche"</span>, <span class="text-yellow-400">"queso"</span>, <span class="text-yellow-400">"pan"</span>]<br><br> <span class="comment"># 2. Imprimir primer (índice 0) y tercer (índice 2) ingrediente</span><br> print(ingredientes[0])<br> print(ingredientes[2])<br><br> <span class="comment"># 3. Añadir "canela"</span><br> ingredientes.append(<span class="text-yellow-400">"canela"</span>)<br><br> <span class="comment"># 4. Imprimir la lista completa</span><br> print(ingredientes) </div> </div>`,
+                help: `Aquí tienes una posible solución al reto. ¡No tiene que ser exactamente igual a la tuya! En programación, a menudo hay varios caminos para llegar al mismo resultado. <br><br>Lo importante es que revises y compares: <br><ul><li>¿Creaste la lista <code>ingredientes</code> correctamente?</li><li>Para el segundo paso, ¿usaste los índices <code>0</code> y <code>2</code>? Recuerda que el tercer ingrediente, "queso", tiene el índice 2.</li><li>¿Usaste <code>.append("canela")</code> para añadir el nuevo ingrediente?</li><li>¿Al final imprimiste la lista para ver el resultado completo?</li></ul><br>Si lo lograste, ¡felicitaciones! Si no, no te preocupes. Analiza esta solución, entiende cada paso y sigue adelante. ¡Así se aprende!`
+            },
+            {
+                section: 'diccionarios',
+                title: 'Parte 2: Diccionarios',
+                content: `<div class="text-center slide-content"><div class="text-6xl mb-4">🏷️</div><h2 class="text-4xl font-bold text-white mb-2">Guardando Datos con Etiquetas</h2><p class="text-xl text-gray-300">Aprenderás a guardar información relacionada donde el orden no es tan importante.</p></div>`,
+                help: `¡Muy bien! Ya dominas las listas, que son como cajones ordenados. Ahora vamos a ver otra herramienta súper útil: los <strong>diccionarios</strong>.<br><br>Si en las listas el orden era lo más importante, en los diccionarios lo que importa es la <strong>conexión</strong> entre los datos. <br><br>Piensa en la información de un contacto en tu celular: tienes un nombre, un número, un correo... todo está relacionado con esa persona. No importa si guardaste primero el número y luego el correo, lo que importa es que ambos datos le pertenecen a esa persona. Para eso son perfectos los diccionarios, para guardar información usando "etiquetas". ¡Ya verás!`
+            },
+            {
+                section: 'diccionarios',
+                title: '¿Qué es un Diccionario?',
+                content: `<div class="slide-content"> <h2 class="text-3xl font-bold text-white mb-4">Concepto Clave: Pares de <span class="text-teal-400">Clave</span>-<span class="text-yellow-400">Valor</span>.</h2> <p class="text-lg text-gray-300 mb-4">Es como una agenda de contactos o un diccionario de verdad. Usas una palabra (clave) para encontrar su significado (valor).</p> <div class="code-block p-4 rounded-lg font-code"> <span class="comment"># Se crean con llaves {}.</span><br> <span class="text-cyan-400">contacto</span> = {<span class="text-teal-400">"nombre"</span>: <span class="text-yellow-400">"Doña Elvira"</span>, <span class="text-teal-400">"telefono"</span>: <span class="text-pink-500">3101234567</span>} </div> </div>`,
+                help: `La idea principal de un diccionario es esta: todo se guarda de a parejitas. Cada pareja tiene una <strong>clave</strong> y un <strong>valor</strong>.<br><br><ul><li>La <strong>Clave</strong>: Es la "etiqueta" que le pones a la información. Es un texto único que usarás para encontrar el dato que buscas. En el ejemplo, las claves son <code>"nombre"</code> y <code>"telefono"</code>.</li><li>El <strong>Valor</strong>: Es la información en sí. El dato que estás guardando. En el ejemplo, los valores son <code>"Doña Elvira"</code> y el número <code>3101234567</code>.</li></ul><br>Fíjate en las reglas: se usan <strong>llaves {}</strong> en vez de corchetes, y cada pareja se escribe como <code>"clave": valor</code>, con dos puntos en la mitad.`
+            },
+            {
+                section: 'diccionarios',
+                title: 'Práctica Guiada: Describiendo un Plato',
+                content: `<div class="text-center slide-content"><div class="text-6xl mb-4">🍲</div><h2 class="text-3xl font-bold text-white mb-2">¡A cocinar con datos!</h2><p class="text-lg text-gray-300">Vamos a describir una changua usando un diccionario.</p></div>`,
+                help: `¡Vamos a la práctica! ¿Qué plato más bogotano que una changua para describir? <br><br>La changua tiene varias características: un nombre, un tipo (desayuno), una temperatura (caliente), etc. Todas estas características están relacionadas con el mismo plato. Por eso, un diccionario es la herramienta perfecta para guardar toda esa información junta y organizada. <br><br>En los siguientes pasos, vamos a construir un diccionario que represente este plato. ¡Pura sabrosura de datos!`
+            },
+            {
+                section: 'diccionarios',
+                title: 'Paso 1: Crear el diccionario',
+                content: `<div class="slide-content"> <h2 class="text-2xl font-bold text-white mb-4">Creamos el diccionario \`plato_changua\`:</h2> <div class="code-block p-4 rounded-lg font-code text-sm"> <span class="text-cyan-400">plato_changua</span> = {<br> &nbsp;&nbsp;&nbsp;&nbsp;<span class="text-teal-400">"nombre"</span>: <span class="text-yellow-400">"Changua"</span>,<br> &nbsp;&nbsp;&nbsp;&nbsp;<span class="text-teal-400">"tipo"</span>: <span class="text-yellow-400">"Desayuno"</span>,<br> &nbsp;&nbsp;&nbsp;&nbsp;<span class="text-teal-400">"temperatura"</span>: <span class="text-yellow-400">"Caliente"</span>,<br> &nbsp;&nbsp;&nbsp;&nbsp;<span class="text-teal-400">"precio_promedio"</span>: <span class="text-pink-500">8500</span>,<br> &nbsp;&nbsp;&nbsp;&nbsp;<span class="text-teal-400">"lleva_huevo"</span>: <span class="text-pink-500">True</span><br> } </div> </div>`,
+                help: `Aquí estamos creando nuestro diccionario. Analicémoslo con calma:<br><br>1.  Le pusimos un nombre, <code>plato_changua</code>.<br>2.  Abrimos las <strong>llaves {}</strong> para indicarle al computador que esto es un diccionario.<br>3.  Empezamos a crear las parejas. Por ejemplo, <code>"nombre": "Changua"</code>. La clave es "nombre", el valor es "Changua".<br>4.  Fíjate que cada pareja (clave: valor) está separada de la siguiente por una <strong>coma</strong>.<br>5.  Podemos guardar diferentes tipos de datos: texto (como "Changua"), números (como 8500) e incluso valores de verdadero/falso (<code>True</code> significa verdadero).<br>6.  Cerramos con una llave <code>}</code>.`
+            },
+            {
+                section: 'diccionarios',
+                title: 'Paso 2: Acceder a los valores',
+                content: `<div class="slide-content"> <h2 class="text-2xl font-bold text-white mb-4">Usamos la <span class="text-teal-400">clave</span> entre corchetes, no un índice:</h2> <div class="code-block p-4 rounded-lg font-code text-lg"> print(plato_changua[<span class="text-teal-400 font-bold">"nombre"</span>]) </div> <h3 class="text-xl font-bold text-white mt-4">Salida:</h3> <div class="bg-gray-900 p-4 rounded-lg font-code text-lg text-yellow-300 mt-2"> Changua </div> </div>`,
+                help: `Esta es la diferencia más grande con las listas. En las listas usábamos un número (el índice) para encontrar algo. En los diccionarios, ¡no usamos números! Usamos la <strong>clave</strong>.<br><br>Si queremos saber el nombre del plato, escribimos el nombre del diccionario (<code>plato_changua</code>) y, entre corchetes, ponemos la clave que queremos consultar, en este caso <code>"nombre"</code>.<br><br>La orden <code>print(plato_changua["nombre"])</code> se traduce como: "Computador, del diccionario 'plato_changua', busque la clave 'nombre' y muéstreme el valor que tiene guardado". Por eso, en la pantalla aparece "Changua".`
+            },
+            {
+                section: 'diccionarios',
+                quiz: { id: 'diccionarios_2', question: 'Dado el diccionario <span class="font-code text-cyan-400">usuario = {"nombre": "Juan", "edad": 30}</span>, ¿cómo obtienes la edad?', options: ['usuario[1]', 'usuario["edad"]', 'usuario.edad'], answer: 'usuario["edad"]', reviewSlide: 23 },
+                help: `¡Vamos a probar si quedó claro cómo "preguntarle" cosas a un diccionario! <br><br>Recuerda la diferencia fundamental con las listas: en los diccionarios no nos guiamos por la posición (0, 1, 2...), sino por la "etiqueta" que le pusimos a cada dato. A esa etiqueta la llamamos <strong>clave</strong>.<br><br>Mira las opciones: <br><ul><li>Una intenta usar un número, como si fuera una lista. ¿Será que funciona?</li><li>Otra usa la clave "edad" entre comillas y corchetes. Se parece mucho a lo que vimos...</li><li>La última intenta algo diferente con un punto.</li></ul><br>¿Cuál es la forma correcta que aprendimos para pedirle un valor a un diccionario usando su clave?`
+            },
+            {
+                section: 'diccionarios',
+                title: 'Paso 3: Añadir un nuevo par',
+                content: `<div class="slide-content"> <h2 class="text-2xl font-bold text-white mb-4">Añadimos un ingrediente principal:</h2> <div class="code-block p-4 rounded-lg font-code text-lg"> plato_changua[<span class="text-teal-400">"ingrediente_principal"</span>] = <span class="text-yellow-400">"Leche y cilantro"</span> </div> <p class="text-lg text-gray-300 mt-4">El diccionario ahora tiene una nueva clave y valor.</p> </div>`,
+                help: `¡Se nos olvidó poner uno de los ingredientes más importantes! No hay problema, agregarlo es muy fácil.<br><br>Para añadir una nueva pareja de clave-valor, simplemente escribes el nombre del diccionario, seguido de la <strong>nueva clave</strong> que quieres crear entre corchetes. Luego, usas el signo igual <code>=</code> y le asignas el valor.<br><br>Aquí, estamos creando una nueva clave llamada <code>"ingrediente_principal"</code> y le estamos diciendo que su valor será <code>"Leche y cilantro"</code>. Si revisáramos el diccionario ahora, veríamos que esta nueva pareja se ha añadido a las que ya teníamos.`
+            },
+            {
+                section: 'diccionarios',
+                quiz: { id: 'diccionarios_1', question: '¿En qué situación preferirías usar un diccionario en lugar de una lista?', options: ['Para guardar el top 5 de tus canciones favoritas en orden.', 'Para guardar los datos de un usuario: nombre, ciudad y profesión.'], answer: 'Para guardar los datos de un usuario: nombre, ciudad y profesión.', reviewSlide: 19 },
+                help: `¡A pensar un poquito! Ya conoces dos herramientas: las listas y los diccionarios. Esta pregunta es para ver si entendiste cuándo es mejor usar una o la otra.<br><br>Analiza las opciones:<br>1.  <strong>"Top 5 de canciones en orden"</strong>: La palabra clave aquí es "orden". ¿Qué herramienta dijimos que era perfecta para guardar cosas en un orden específico? ¿La que usa índices (0, 1, 2...)?<br>2.  <strong>"Datos de un usuario: nombre, ciudad, profesión"</strong>: Aquí tienes varios datos que pertenecen a la misma persona. ¿Sería útil tener "etiquetas" (claves) como "nombre", "ciudad" para guardar esta información?<br><br>Piensa en cuál de las dos situaciones se parece más a una lista de mercado y cuál se parece más a un contacto en tu agenda.`
+            },
+            {
+                section: 'diccionarios',
+                title: '¡Tu Turno! Práctica Autónoma',
+                content: `<div class="text-center slide-content"><div class="text-6xl mb-4">👤</div><h2 class="text-3xl font-bold text-white mb-4">¡Descríbete!</h2><p class="text-lg text-gray-300 mb-6">Crea un diccionario que te describa. Debe tener las claves: "nombre", "ciudad", "profesion", "edad" y "hobby_principal".</p><p class="text-gray-300 mb-6">Luego, imprime una frase que diga: <span class="font-code text-yellow-400">"Hola, soy [nombre] y mi hobby es [hobby_principal]"</span>.</p></div>`,
+                help: `¡Tu momento de brillar! Ahora vas a crear un diccionario con tu propia información.<br><br>Sigue los pasos que vimos: <br>1.  Invéntate un nombre para el diccionario (ej: <code>mi_perfil</code>).<br>2.  Abre las llaves <code>{}</code>.<br>3.  Crea las 5 parejas de clave-valor que te piden. No olvides poner las claves como texto (entre comillas) y separarlas con comas.<br>4.  Para la frase final, necesitarás acceder a dos valores de tu diccionario usando sus claves. Recuerda cómo lo hicimos con el nombre de la changua.<br><br>¡Inténtalo! La mejor forma de aprender es haciendo.`
+            },
+            {
+                section: 'diccionarios',
+                title: 'Solución: ¡Tu Turno!',
+                content: `<div class="slide-content"> <h2 class="text-2xl font-bold text-white mb-4 text-center">Solución Propuesta</h2> <div class="code-block p-4 rounded-lg font-code text-lg"> mi_perfil = {<br> &nbsp;&nbsp;&nbsp;&nbsp;<span class="text-teal-400">"nombre"</span>: <span class="text-yellow-400">"Alex"</span>,<br> &nbsp;&nbsp;&nbsp;&nbsp;<span class="text-teal-400">"ciudad"</span>: <span class="text-yellow-400">"Bogotá"</span>,<br> &nbsp;&nbsp;&nbsp;&nbsp;<span class="text-teal-400">"profesion"</span>: <span class="text-yellow-400">"Estudiante de Código"</span>,<br> &nbsp;&nbsp;&nbsp;&nbsp;<span class="text-teal-400">"edad"</span>: <span class="text-pink-500">25</span>,<br> &nbsp;&nbsp;&nbsp;&nbsp;<span class="text-teal-400">"hobby_principal"</span>: <span class="text-yellow-400">"programar"</span><br> }<br><br> frase = <span class="text-yellow-400">f"Hola, soy \\\${mi_perfil['nombre']} y mi hobby es \\\${mi_perfil['hobby_principal']}"</span><br> print(frase) </div> </div>`,
+                help: `¡Miremos la solución! Compara este código con el que tú escribiste.<br><br>Lo más importante es que hayas creado el diccionario <code>mi_perfil</code> con las 5 claves y sus respectivos valores. <br><br>La última parte, la de la frase, es un truco chévere en Python. Poner una <code>f</code> antes de las comillas te permite meter variables o valores de un diccionario directamente dentro del texto usando llaves. Por eso ves <code>{mi_perfil['nombre']}</code> dentro de la frase. ¡Es una forma más fácil de construir textos!<br><br>Si tu solución funciona y logra el objetivo, ¡está perfecta! No tiene que ser idéntica a esta.`
+            },
+            {
+                section: 'funciones',
+                title: 'Parte 3: Funciones',
+                content: `<div class="text-center slide-content"><div class="text-6xl mb-4">⚙️</div><h2 class="text-4xl font-bold text-white mb-2">Creando tus Propias Herramientas</h2><p class="text-xl text-gray-300">Escribe bloques de código que puedas reutilizar una y otra vez, sin copiar y pegar.</p></div>`,
+                help: `Llegamos a la tercera y última gran herramienta de este módulo: las <strong>funciones</strong>.<br><br>Piensa en esto: cuando programas, a menudo te das cuenta de que estás escribiendo las mismas 3 o 4 líneas de código una y otra vez en diferentes partes de tu programa. ¡Eso es muy ineficiente!<br><br>Las funciones son la solución a ese problema. Son como "mini-programas" que empaquetas, les pones un nombre y luego los puedes llamar y usar donde quieras, las veces que quieras. Son la clave para no repetir trabajo y para tener un código mucho más limpio y profesional.`
+            },
+            {
+                section: 'funciones',
+                title: '¿Qué es una Función?',
+                content: `<div class="text-center slide-content"><div class="text-6xl mb-4">🥤</div><h2 class="text-3xl font-bold text-white mb-4">Piensa en una licuadora:</h2><div class="flex justify-around items-center text-lg mt-6"><div><p class="text-2xl">🍓🍌</p><p class="font-bold text-teal-400">Ingredientes<br>(Parámetros)</p></div><p class="text-4xl">→</p><div><p class="text-2xl">🌪️</p><p class="font-bold">Hace su trabajo<br>(Código)</p></div><p class="text-4xl">→</p><div><p class="text-2xl">🍹</p><p class="font-bold text-yellow-400">Resultado<br>(Valor de Retorno)</p></div></div></div>`,
+                help: `La analogía de la licuadora es perfecta para entender qué es una función.<br><br>1.  <strong>Le das ingredientes:</strong> Para hacer un jugo, metes frutas en la licuadora. En una función, esos "ingredientes" se llaman <strong>parámetros</strong>. Son los datos que la función necesita para poder trabajar.<br>2.  <strong>Hace su trabajo:</strong> La licuadora licúa. Una función ejecuta una serie de órdenes (el código) que tú escribiste adentro.<br>3.  <strong>Te devuelve un resultado:</strong> Al final, la licuadora te da un jugo listo. Una función, después de hacer su trabajo, te puede "devolver" un resultado, que en programación llamamos el <strong>valor de retorno</strong>.<br><br>Una función es, entonces, una maquinita que recibe algo, lo procesa y te entrega un resultado.`
+            },
+            {
+                section: 'funciones',
+                title: 'Sintaxis Clave',
+                content: `<div class="slide-content"> <h2 class="text-2xl font-bold text-white mb-4 text-center">Descomponiendo una función</h2> <div class="code-block p-4 rounded-lg font-code text-lg"> <span class="text-pink-500">def</span> <span class="text-cyan-400">nombre_de_la_funcion</span>(<span class="text-teal-400">parametro1</span>, <span class="text-teal-400">parametro2</span>):<br> &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment"># Código indentado que hace algo</span><br> &nbsp;&nbsp;&nbsp;&nbsp;resultado = parametro1 + parametro2<br> &nbsp;&nbsp;&nbsp;&nbsp;<span class="text-pink-500">return</span> resultado </div> </div>`,
+                help: `Así se ve una función en el "idioma" de Python. Miremos las partes:<br><br><ul><li><code><strong>def</strong></code>: Es la palabra mágica para decirle a Python: "Ojo, voy a crear (a <strong>definir</strong>) una nueva función". Siempre va de primeras.</li><li><code><strong>nombre_de_la_funcion</strong></code>: Es el nombre que tú le pones a tu "maquinita".</li><li><code><strong>(...)</strong></code>: Dentro de los paréntesis van los <strong>parámetros</strong>, o sea, los "ingredientes" que necesita.</li><li><code><strong>:</strong></code>: Los dos puntos al final son súper importantes. Le dicen a Python que lo que viene debajo es el cuerpo de la función.</li><li><strong>Código indentado</strong>: Todo lo que hace la función debe tener un espacio (una sangría) a la izquierda. Así Python sabe que esas órdenes pertenecen a la función.</li><li><code><strong>return</strong></code>: Es la palabra que se usa para decir "este es el resultado que voy a devolver".</li></ul>`
+            },
+            {
+                section: 'funciones',
+                title: 'Práctica Guiada: Calculadora de IVA',
+                content: `<div class="text-center slide-content"><div class="text-6xl mb-4">💸</div><h2 class="text-3xl font-bold text-white mb-2">¡A calcular impuestos!</h2><p class="text-lg text-gray-300">Crearemos una función que calcule el IVA (19%) de cualquier precio.</p></div>`,
+                help: `Vamos a hacer un ejemplo muy práctico. Calcular el IVA (que en Colombia es del 19%) es algo que se puede necesitar hacer muchas veces en un programa de ventas, por ejemplo. <br><br>En lugar de estar escribiendo la fórmula matemática (precio * 0.19) cada vez que lo necesitemos, vamos a crear una función que haga ese trabajo por nosotros. <br><br>Así, creamos la "maquinita de calcular IVA" una sola vez, y luego simplemente la usamos cada vez que queramos calcular el IVA de un producto. ¡Mucho más fácil y ordenado!`
+            },
+            {
+                section: 'funciones',
+                title: 'Paso 1: Definir la función',
+                content: `<div class="slide-content"> <h2 class="text-2xl font-bold text-white mb-4">Definimos la "máquina" <span class="font-code text-cyan-400">calcular_iva</span>:</h2> <div class="code-block p-4 rounded-lg font-code text-lg"> <span class="text-pink-500">def</span> <span class="text-cyan-400">calcular_iva</span>(<span class="text-teal-400">precio_base</span>):<br> &nbsp;&nbsp;&nbsp;&nbsp;iva = precio_base * <span class="text-pink-500">0.19</span><br> &nbsp;&nbsp;&nbsp;&nbsp;<span class="text-pink-500">return</span> iva </div> <p class="text-lg text-gray-300 mt-4">Esta función recibe un <span class="font-code text-teal-400">precio_base</span>, calcula el 19% y lo <span class="font-code text-pink-500">retorna</span>.</p> </div>`,
+                help: `Aquí estamos construyendo nuestra "máquina".<br><br>1.  Empezamos con <code>def</code>.<br>2.  Le damos el nombre <code>calcular_iva</code>.<br>3.  Dentro de los paréntesis, le decimos qué "ingrediente" necesita. En este caso, un <code>precio_base</code> para hacer el cálculo.<br>4.  Dentro de la función (con sangría), hacemos la operación matemática: multiplicamos el <code>precio_base</code> por 0.19 y lo guardamos en una variable llamada <code>iva</code>.<br>5.  Finalmente, con <code>return iva</code>, le decimos a la función que, cuando termine, devuelva como resultado el valor que calculó y guardó en <code>iva</code>.`
+            },
+            {
+                section: 'funciones',
+                quiz: { id: 'funciones_2', question: 'Si tienes la función <span class="font-code text-cyan-400">def sumar(a, b): return a + b</span>, ¿qué mostrará en pantalla la orden <span class="font-code text-cyan-400">print(sumar(5, 3))</span>?', options: ['sumar(5, 3)', '8', 'a + b'], answer: '8', reviewSlide: 34 },
+                help: `¡Probemos si entendiste cómo funcionan los "ingredientes" (parámetros) y el "resultado" (return) de una función! <br><br>Analiza el código:<br>1.  <strong>La definición:</strong> Creamos una función llamada <code>sumar</code> que necesita dos ingredientes, <code>a</code> y <code>b</code>. Su único trabajo es sumarlos y <strong>devolver</strong> el resultado.<br>2.  <strong>La llamada:</strong> Estamos llamando a la función <code>sumar</code> y le estamos pasando el <code>5</code> y el <code>3</code> como ingredientes. El 5 se convierte en <code>a</code> y el 3 en <code>b</code> dentro de la función.<br><br>La función hará su trabajo (5 + 3) y devolverá el resultado. La orden <code>print()</code> se encargará de mostrar ese resultado que la función devolvió. Entonces, ¿qué número verás en la pantalla?`
+            },
+            {
+                section: 'funciones',
+                title: 'Paso 2: Usar (llamar) la función',
+                content: `<div class="slide-content"> <h2 class="text-2xl font-bold text-white mb-4">Ahora la usamos con el precio de una arepa:</h2> <div class="code-block p-4 rounded-lg font-code text-lg"> precio_arepa = <span class="text-pink-500">5000</span><br> iva_de_la_arepa = <span class="text-cyan-400">calcular_iva</span>(precio_arepa)<br><br> print(<span class="text-yellow-400">f"El IVA a pagar es: \\\${iva_de_la_arepa}"</span>) </div> <h3 class="text-xl font-bold text-white mt-4">Salida:</h3> <div class="bg-gray-900 p-4 rounded-lg font-code text-lg text-yellow-300 mt-2"> El IVA a pagar es: 950.0 </div> </div>`,
+                help: `Una vez que la función está creada, ¡podemos empezar a usarla! Usar una función se conoce como "llamarla".<br><br>Aquí, primero creamos una variable <code>precio_arepa</code> con el valor 5000.<br><br>Luego, en la línea <code>iva_de_la_arepa = calcular_iva(precio_arepa)</code>, estamos haciendo dos cosas: <br>1.  Llamamos a nuestra función <code>calcular_iva</code> y le pasamos como "ingrediente" el valor de <code>precio_arepa</code> (o sea, 5000).<br>2.  La función hace su trabajo (5000 * 0.19 = 950) y devuelve el resultado (950).<br>3.  Ese resultado que devuelve se guarda en la variable <code>iva_de_la_arepa</code>.<br><br>¡Por eso al final imprimimos esa variable y nos muestra 950.0!`
+            },
+            {
+                section: 'funciones',
+                title: 'Paso 3: El poder de la reutilización',
+                content: `<div class="slide-content"> <h2 class="text-2xl font-bold text-white mb-4">¡Podemos usar la misma función para un celular!</h2> <div class="code-block p-4 rounded-lg font-code text-lg"> precio_celular = <span class="text-pink-500">1200000</span><br> iva_del_celular = <span class="text-cyan-400">calcular_iva</span>(precio_celular)<br><br> print(<span class="text-yellow-400">f"El IVA del celular es: \\\${iva_del_celular}"</span>) </div> <h3 class="text-xl font-bold text-white mt-4">Salida:</h3> <div class="bg-gray-900 p-4 rounded-lg font-code text-lg text-yellow-300 mt-2"> El IVA del celular es: 228000.0 </div> </div>`,
+                help: `¡Aquí está la magia de las funciones! Fíjate que no tuvimos que volver a escribir la fórmula del IVA.<br><br>Simplemente, creamos una nueva variable con el precio del celular, y volvimos a <strong>llamar a la misma función</strong> <code>calcular_iva</code>, pero esta vez le pasamos el nuevo precio como "ingrediente".<br><br>La función, que es nuestra "maquinita", hizo exactamente el mismo trabajo, pero con el nuevo número que le dimos. Calculó el 19% de 1.200.000 y nos devolvió el resultado.<br><br>Esto es <strong>reutilizar código</strong>. Escribes la lógica una vez y la usas todas las veces que necesites. ¡Es uno de los conceptos más importantes en programación!`
+            },
+            {
+                section: 'funciones',
+                quiz: { id: 'funciones_1', question: '¿Qué es más reutilizable? ¿Una función que imprime un valor (<span class="font-code text-cyan-400">print()</span>) o una que lo devuelve (<span class="font-code text-pink-500">return</span>)?', options: ['La que usa print(), porque muestra el resultado directamente.', 'La que usa return, porque puedes guardar el resultado y usarlo después.'], answer: 'La que usa return, porque puedes guardar el resultado y usarlo después.', reviewSlide: 31 },
+                help: `Pensemos en esto con un ejemplo. Tienes dos "maquinitas":<br><br>1.  <strong>Máquina A (con print):</strong> Le das un número, calcula el IVA y lo muestra en la pantalla. Y ya. No puedes hacer nada más con ese resultado.<br>2.  <strong>Máquina B (con return):</strong> Le das un número, calcula el IVA y te lo <strong>devuelve</strong>. Tú puedes coger ese resultado, guardarlo en una variable y luego, si quieres, sumárselo al precio original para saber el total a pagar, o usarlo en otro cálculo.<br><br>¿Cuál de las dos máquinas te da más opciones? ¿Cuál es más flexible y te sirve para más cosas? La que solo muestra el dato en pantalla, o la que te entrega el dato en la mano para que tú decidas qué hacer con él?`
+            },
+            {
+                section: 'funciones',
+                title: '¡Tu Turno! Práctica Autónoma',
+                content: `<div class="text-center slide-content"><div class="text-6xl mb-4">👋</div><h2 class="text-3xl font-bold text-white mb-4">Saludo Personalizado</h2><p class="text-lg text-gray-300 mb-6">Crea una función llamada <span class="font-code text-cyan-400">saludo_personalizado</span>.</p><ol class="text-left max-w-lg mx-auto list-decimal list-inside space-y-2"><li>Debe recibir un <span class="font-code text-teal-400">nombre</span> como parámetro.</li><li>Debe retornar el texto: <span class="font-code text-yellow-400">"¡Qué más, [nombre]! ¿Todo bien o qué?"</span>.</li><li>Llama a la función con tu nombre, guarda el resultado en una variable e imprímela.</li></ol></div>`,
+                help: `¡Tu turno de crear tu propia "maquinita"! <br><br>Sigue la receta que aprendimos para crear una función: <br>1.  Usa la palabra mágica <code>def</code>.<br>2.  Ponle el nombre que te piden: <code>saludo_personalizado</code>.<br>3.  Define el "ingrediente" que necesita entre paréntesis (un <code>nombre</code>).<br>4.  Dentro de la función, usa <code>return</code> para que devuelva la frase de saludo.<br>5.  Después de crear la función, no te olvides de "llamarla" para usarla. Pásale tu nombre, guarda lo que te devuelve en una variable, y luego imprime esa variable para ver el saludo en la pantalla.`
+            },
+            {
+                section: 'funciones',
+                title: 'Solución: ¡Tu Turno!',
+                content: `<div class="slide-content"> <h2 class="text-2xl font-bold text-white mb-4 text-center">Solución Propuesta</h2> <div class="code-block p-4 rounded-lg font-code text-lg"> <span class="text-pink-500">def</span> <span class="text-cyan-400">saludo_personalizado</span>(<span class="text-teal-400">nombre</span>):<br> &nbsp;&nbsp;&nbsp;&nbsp;<span class="text-pink-500">return</span> <span class="text-yellow-400">f"¡Qué más, \\\${nombre}! ¿Todo bien o qué?"</span><br><br> mi_saludo = <span class="text-cyan-400">saludo_personalizado</span>(<span class="text-yellow-400">"Maria"</span>)<br> print(mi_saludo) </div> </div>`,
+                help: `Revisa esta solución y compárala con la tuya.<br><br>Lo importante es la estructura: primero se <strong>define</strong> la función (todo el bloque del <code>def</code>). Esta es la construcción de la "máquina".<br><br>Luego, más abajo, se <strong>usa</strong> o se <strong>llama</strong> a la función. En la línea <code>mi_saludo = ...</code>, estamos poniendo a trabajar a la máquina que acabamos de construir.<br><br>Si lograste que tu código creara la función y luego la usara para imprimir un saludo con tu nombre, ¡lo hiciste perfecto!`
+            },
+            {
+                section: 'evaluacion',
+                title: 'Evaluación del Módulo 3',
+                content: `<div class="text-center slide-content"><div class="text-6xl mb-4">🏆</div><h2 class="text-4xl font-bold text-white mb-2">¡Es hora de combinarlo todo!</h2><p class="text-xl text-gray-300">Resuelve el siguiente desafío para demostrar tu maestría.</p></div>`,
+                help: `¡Llegó el momento de la verdad! Pero no te preocupes, no es un examen, es un desafío para que tú mismo veas todo lo que has aprendido. <br><br>En este reto final, vas a necesitar usar todo lo que vimos en el módulo: <br><ul><li><strong>Listas</strong>, para manejar el menú y el pedido.</li><li><strong>Diccionarios</strong>, para guardar la información de cada plato.</li><li><strong>Funciones</strong>, para crear la calculadora de la cuenta.</li></ul><br>Es la prueba de fuego para demostrar que ya sabes "organizar la casa". ¡Vamos con toda!`
+            },
+            {
+                section: 'evaluacion',
+                title: 'Desafío: "Menú del Corrientazo Virtual"',
+                content: `<div class="text-center slide-content"><div class="text-6xl mb-4">🍛</div><h2 class="text-3xl font-bold text-white mb-4">Tu Misión</h2><p class="text-lg text-gray-300 mb-6">Vas a programar el sistema de pedidos para un restaurante de almuerzos ejecutivos ("corrientazos") del centro de Bogotá.</p><p class="text-gray-300">En la siguiente diapositiva, tendrás un editor para escribir tu código y resolver el desafío completo.</p></div>`,
+                help: `El contexto es algo que conocemos bien en Bogotá: ¡un buen "corrientazo"! <br><br>Tu trabajo es crear un programa que simule el funcionamiento de un sistema de pedidos. Tienes que manejar un menú, tomar un pedido y calcular el total. <br><br>Lee bien la misión. Es un problema un poco más grande, pero si lo divides en partes (primero el menú, luego el carrito, etc.), verás que puedes resolverlo usando las herramientas que ya tienes. ¡Prepárate para programar!`
+            },
+            {
+                section: 'evaluacion',
+                title: '¡A Programar el Desafío!',
+                content: `<div class="slide-content flex flex-col md:flex-row gap-4 h-full"> <div class="w-full md:w-1/2"> <h3 class="font-bold text-lg text-teal-400 mb-2">Requisitos:</h3> <ol class="text-sm list-decimal list-inside space-y-2 bg-gray-900 p-3 rounded-md"> <li><b>Crea el Menú:</b> Una lista llamada <span class="font-code">menu</span>. Cada elemento debe ser un diccionario con "nombre", "precio" y "tipo". Añade 3 platos.</li> <li><b>Crea el Carrito:</b> Una lista vacía llamada <span class="font-code">pedido_cliente</span>. Añade dos platos del menú.</li> <li><b>Crea la Calculadora:</b> Una función <span class="font-code">calcular_total_pedido(pedido)</span> que reciba la lista del pedido, sume los precios y retorne el total.</li> <li><b>Genera la Factura:</b> Llama a la función con el pedido del cliente e imprime un resumen de la cuenta.</li> </ol> </div> <div class="w-full md:w-1/2 flex flex-col"> <h3 class="font-bold text-lg text-teal-400 mb-2">Tu Código:</h3> <textarea class="w-full flex-grow bg-gray-900 font-code p-2 rounded-md border border-gray-600 focus:outline-none focus:ring-2 focus:ring-teal-500" placeholder="Escribe tu solución aquí..."># 1. Crea el Menú
+menu = []
+
+# 2. Crea el Carrito de Compras
+pedido_cliente = []
+
+# 3. Crea la Calculadora de Cuentas
+def calcular_total_pedido(pedido):
+    # Tu código aquí
+    return 0
+
+# 4. Genera la Factura
+# Tu código aquí
+</textarea> </div> </div> <p class="mt-4 text-sm text-gray-400 text-center absolute bottom-0 left-1/2 -translate-x-1/2">¡Inténtalo! La solución está en la siguiente diapositiva.</p>`,
+                help: `¡Este es tu campo de batalla! A la izquierda tienes las instrucciones claras, divididas en 4 pasos. A la derecha tienes un espacio para escribir tu código.<br><br><strong>Un consejo:</strong> ¡No intentes hacerlo todo de una! Ve paso por paso.<br><ol><li>Primero, enfócate solo en crear la lista <code>menu</code> con los diccionarios de los platos.</li><li>Luego, crea la lista vacía <code>pedido_cliente</code> y añádele un par de platos.</li><li>Después, construye la función <code>calcular_total_pedido</code>. Piensa que necesitarás un bucle para recorrer el pedido y sumar los precios.</li><li>Finalmente, llama a la función e imprime todo.</li></ol><br>¡Tómate tu tiempo y hazlo con calma!`
+            },
+            {
+                section: 'evaluacion',
+                title: 'Solución del Desafío',
+                content: `<div class="slide-content"> <h2 class="text-2xl font-bold text-white mb-4 text-center">Solución Propuesta al Desafío</h2> <div class="code-block p-4 rounded-lg font-code text-sm"> <span class="comment"># 1. Crea el Menú</span><br> menu = [<br> &nbsp;&nbsp;{"nombre": "Bandeja Paisa", "precio": 18000, "tipo": "seco"},<br> &nbsp;&nbsp;{"nombre": "Ajiaco", "precio": 16000, "tipo": "sopa"},<br> &nbsp;&nbsp;{"nombre": "Jugo de Lulo", "precio": 5000, "tipo": "bebida"}<br> ]<br><br> <span class="comment"># 2. Crea el Carrito de Compras</span><br> pedido_cliente = [menu[0], menu[1]] <span class="comment"># Bandeja Paisa y Ajiaco</span><br><br> <span class="comment"># 3. Crea la Calculadora de Cuentas</span><br> <span class="text-pink-500">def</span> <span class="text-cyan-400">calcular_total_pedido</span>(<span class="text-teal-400">pedido</span>):<br> &nbsp;&nbsp;total = 0<br> &nbsp;&nbsp;<span class="text-pink-500">for</span> plato <span class="text-pink-500">in</span> pedido:<br> &nbsp;&nbsp;&nbsp;&nbsp;total += plato["precio"]<br> &nbsp;&nbsp;<span class="text-pink-500">return</span> total<br><br> <span class="comment"># 4. Genera la Factura</span><br> total_a_pagar = calcular_total_pedido(pedido_cliente)<br><br> print('--- Factura Restaurante "El Buen Sabor" ---')<br> print('Su pedido incluye:')<br> <span class="text-pink-500">for</span> plato <span class="text-pink-500">in</span> pedido_cliente:<br> &nbsp;&nbsp;print(f'- \\\${plato["nombre"]}')<br> print(f'\\nTotal a pagar: \\$ {total_a_pagar}') </div> </div>`,
+                help: `Esta es una forma de resolver el desafío. Miremos las partes clave:<br><br><ul><li><strong>El Menú:</strong> Fíjate que es una lista <code>[]</code>, y dentro de ella, cada plato es un diccionario <code>{}</code> con sus claves "nombre", "precio" y "tipo".</li><li><strong>El Pedido:</strong> Simplemente cogimos los elementos del menú por su índice (<code>menu[0]</code> y <code>menu[1]</code>) y los metimos en la lista <code>pedido_cliente</code>.</li><li><strong>La Función:</strong> La función <code>calcular_total_pedido</code> recibe un pedido. Adentro, crea una variable <code>total</code> que empieza en 0. Luego, recorre cada plato del pedido con un bucle, y en cada paso, le suma el precio de ese plato al total. Al final, devuelve el <code>total</code>.</li><li><strong>La Factura:</strong> Se llama a la función para obtener el total, y luego se usan varios <code>print</code> para mostrar todo de forma ordenada, incluyendo un último bucle para listar los platos del pedido.</li></ul><br>Si llegaste a una solución parecida, ¡eres un duro! ¡Felicitaciones!`
+            },
+            {
+                section: 'evaluacion',
+                title: '¡Certificado de Finalización!',
+                content: function() {
+                    const today = new Date();
+                    const dateString = today.toLocaleDateString('es-CO', { year: 'numeric', month: 'long', day: 'numeric' });
+                    return `
+                        <div class="text-center slide-content p-8 bg-gray-900 rounded-lg border-2 border-teal-500 shadow-lg w-full">
+                            <div class="text-2xl font-bold text-yellow-400 mb-4">CERTIFICADO DE FINALIZACIÓN</div>
+                            <p class="text-lg text-gray-300 mb-4">Se otorga este certificado a:</p>
+                            <h2 class="text-4xl font-bold text-white mb-6 bg-teal-600/30 py-2 rounded-md">${studentName || 'Estudiante Ejemplar'}</h2>
+                            <p class="text-lg text-gray-300 mb-4">Por haber completado exitosamente el</p>
+                            <h3 class="text-3xl font-bold text-teal-400 mb-6">Módulo 3: Organizando la Casa</h3>
+                            <p class="text-sm text-gray-400">Completado en Bogotá, D.C. el ${dateString}.</p>
+                            <div class="text-6xl mt-6">🚀</div>
+                        </div>
+                    `;
+                },
+                help: `¡Lo lograste! ¡Felicitaciones! Este es tu certificado, un reconocimiento a todo tu esfuerzo y dedicación. <br><br>No es solo un papel digital, es la prueba de que te enfrentaste a un reto y lo superaste. Aprendiste a manejar listas, a estructurar datos con diccionarios y a crear herramientas reutilizables con funciones. ¡Eso es un logro inmenso! <br><br>Guarda este momento como un recordatorio de que eres capaz de aprender cosas nuevas y complejas. Este certificado, con tu nombre, es el sello de un nuevo nivel alcanzado en tu carrera como programador. <br><br>¡Celébralo! Te lo mereces. ¡Sigue así, que este es solo el comienzo!`
+            }
+        ];
+        
+        // --- LÓGICA DE LA APLICACIÓN ---
+        function startModule() {
+            const nameInput = document.getElementById('student-name-input');
+            const name = nameInput.value.trim();
+            if (name) {
+                studentName = name;
+                currentSlideIndex++;
+                renderSlide();
+            } else {
+                nameInput.style.animation = 'shake 0.5s';
+                setTimeout(() => nameInput.style.animation = '', 500);
+                nameInput.placeholder = "¡No olvides tu nombre!";
+            }
+        }
+
+        function renderSlide() {
+            if (currentSlideIndex < 0) currentSlideIndex = 0;
+            if (currentSlideIndex >= slidesData.length) currentSlideIndex = slidesData.length - 1;
+            
+            const slideData = slidesData[currentSlideIndex];
+            let contentHtml = '';
+
+            if (slideData.quiz) {
+                const quiz = slideData.quiz;
+                let optionsHtml = quiz.options.map(option => `
+                    <button class="quiz-option w-full p-4 rounded-lg text-left text-lg" onclick="handleQuizAnswer('${quiz.id}', this, '${option === quiz.answer}', ${quiz.reviewSlide})">
+                        ${option}
+                    </button>
+                `).join('');
+                
+                contentHtml = `
+                    <div class="w-full slide-content">
+                        <h2 class="text-2xl font-bold text-white mb-6 text-center">${quiz.question}</h2>
+                        <div class="space-y-4 max-w-2xl mx-auto">${optionsHtml}</div>
+                    </div>
+                `;
+            } else {
+                 if (typeof slideData.content === 'function') {
+                    contentHtml = slideData.content();
+                } else {
+                    contentHtml = slideData.content;
+                }
+            }
+
+            // Añadir el botón de ayuda
+            const helpButtonHtml = `<button id="help-btn" class="btn" onclick="showHelp()" title="Ayuda">?</button>`;
+            slideContainer.innerHTML = contentHtml + helpButtonHtml;
+            
+            updateNavigation();
+            updateProgress();
+        }
+
+        function showHelp() {
+            const helpText = slidesData[currentSlideIndex].help;
+            if(helpText) {
+                helpModalContent.innerHTML = helpText;
+                helpModal.classList.remove('hidden');
+            }
+        }
+
+        function closeHelpModal() {
+            helpModal.classList.add('hidden');
+        }
+
+        function updateNavigation() {
+            slideCounter.textContent = `Diapositiva ${currentSlideIndex + 1} de ${slidesData.length}`;
+            
+            prevBtn.disabled = currentSlideIndex === 0;
+            prevBtn.classList.toggle('opacity-50', prevBtn.disabled);
+            prevBtn.classList.toggle('cursor-not-allowed', prevBtn.disabled);
+
+            if (currentSlideIndex === 0) {
+                nextBtn.style.display = 'none';
+            } else {
+                nextBtn.style.display = 'block';
+                nextBtn.disabled = currentSlideIndex === slidesData.length - 1;
+                nextBtn.classList.toggle('opacity-50', nextBtn.disabled);
+                nextBtn.classList.toggle('cursor-not-allowed', nextBtn.disabled);
+            }
+        }
+
+        function updateProgress() {
+            const currentSection = slidesData[currentSlideIndex].section;
+            studentProgress.completedSections.add(currentSection);
+            
+            const segments = progressBar.querySelectorAll('.progress-segment');
+            segments.forEach(segment => {
+                const section = segment.dataset.section;
+                if (studentProgress.completedSections.has(section)) {
+                    segment.classList.remove('bg-gray-700');
+                    segment.classList.add('bg-teal-500');
+                }
+            });
+        }
+        
+        function showFeedback(isCorrect, reviewSlide) {
+            if (isCorrect) {
+                modalContent.innerHTML = `<div class="text-6xl mb-4">✅</div><h2 class="text-2xl font-bold text-white mb-4">¡Correcto!</h2><p class="text-gray-300">¡Excelente! Entendiste el concepto.</p><button class="btn btn-primary mt-6 py-2 px-6 rounded-lg" onclick="closeModal(true)">Continuar</button>`;
+            } else {
+                modalContent.innerHTML = `<div class="text-6xl mb-4">🤔</div><h2 class="text-2xl font-bold text-white mb-4">¡Casi!</h2><p class="text-gray-300">No te preocupes. Repasar es parte de aprender.</p><div class="mt-6 flex justify-center space-x-4"><button class="btn btn-secondary py-2 px-6 rounded-lg" onclick="reviewSection(${reviewSlide})">Repasar</button><button class="btn btn-primary py-2 px-6 rounded-lg" onclick="closeModal(true)">Seguir</button></div>`;
+            }
+            feedbackModal.classList.remove('hidden');
+        }
+        
+        function handleQuizAnswer(quizId, element, isCorrectStr, reviewSlide) {
+            const isCorrect = isCorrectStr === 'true';
+            document.querySelectorAll('.quiz-option').forEach(btn => btn.disabled = true);
+            if (isCorrect) {
+                element.style.borderColor = '#10B981';
+                element.style.backgroundColor = '#10B98120';
+            } else {
+                element.style.borderColor = '#EF4444';
+                element.style.backgroundColor = '#EF444420';
+            }
+            setTimeout(() => showFeedback(isCorrect, reviewSlide), 500);
+        }
+        
+        function closeModal(advance) {
+            feedbackModal.classList.add('hidden');
+            if (advance) {
+                currentSlideIndex++;
+                renderSlide();
+            }
+        }
+
+        function reviewSection(slideIndex) {
+            feedbackModal.classList.add('hidden');
+            currentSlideIndex = slideIndex;
+            renderSlide();
+        }
+
+        nextBtn.addEventListener('click', () => {
+            if (currentSlideIndex < slidesData.length - 1) {
+                currentSlideIndex++;
+                renderSlide();
+            }
+        });
+
+        prevBtn.addEventListener('click', () => {
+            if (currentSlideIndex > 0) {
+                currentSlideIndex--;
+                renderSlide();
+            }
+        });
+
+        try {
+            renderSlide();
+        } catch (e) {
+            console.error("Error crítico al renderizar la aplicación:", e);
+            slideContainer.innerHTML = `<div class="text-center text-red-400"><h2 class="text-2xl font-bold">Error de Carga</h2><p>No se pudo cargar el contenido de la lección. Por favor, revisa la consola para más detalles.</p></div>`;
+        }
+    </script>
+</body>
+</html>
+
